@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardIQ — Smart Payment</title>
+<style>
+  :root {
+    --teal: #00e5c0;
+    --teal-dark: #007a6a;
+    --bg: #080808;
+    --bg2: #0d0d0d;
+    --bg3: #111;
+    --border: #1e1e1e;
+    --text: #f0f0f0;
+    --muted: #666;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid #111;
+    z-index: 1000;
+  }
+  .nav-logo { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--teal); text-shadow: 0 0 20px #00e5c044; }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--teal);
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 9px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; color: #000; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 5% 60px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #051a16 0%, #080808 65%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 20%; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, #00e5c008 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0a1f1c;
+    border: 1px solid #00e5c033;
+    color: var(--teal);
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 7vw, 80px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    max-width: 900px;
+    margin: 0 auto 24px;
+  }
+  .hero h1 .accent { color: var(--teal); }
+  .hero p {
+    font-size: clamp(16px, 2vw, 20px);
+    color: #888;
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--teal);
+    color: #000;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 16px 32px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.1s;
+    display: inline-block;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--teal);
+    font-weight: 600;
+    font-size: 16px;
+    padding: 16px 32px;
+    border-radius: 14px;
+    text-decoration: none;
+    border: 1px solid #00e5c033;
+    transition: background 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { background: #051a16; }
+
+  /* HERO STATS */
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 72px;
+    padding-top: 48px;
+    border-top: 1px solid #141414;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-size: 36px; font-weight: 900; color: var(--teal); line-height: 1; }
+  .hero-stat-lbl { font-size: 13px; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+
+  /* ── SECTION BASICS ── */
+  section { padding: 100px 5%; }
+  .section-tag { font-size: 12px; color: var(--teal); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+  .section-title { font-size: clamp(28px, 4vw, 46px); font-weight: 900; line-height: 1.15; letter-spacing: -1px; margin-bottom: 20px; }
+  .section-sub { font-size: 18px; color: #777; max-width: 560px; line-height: 1.7; }
+  .section-center { text-align: center; }
+  .section-center .section-sub { margin: 0 auto; }
+
+  /* ── PROBLEM ── */
+  .problem { background: var(--bg2); }
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .problem-card {
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+  }
+  .problem-icon { font-size: 36px; margin-bottom: 16px; }
+  .problem-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .problem-card p { font-size: 15px; color: #777; line-height: 1.65; }
+
+  /* ── HOW ── */
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 32px;
+    margin-top: 60px;
+  }
+  .step { position: relative; padding-left: 0; }
+  .step-num {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--teal);
+    opacity: 0.15;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .step h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .step p { font-size: 15px; color: #777; line-height: 1.65; }
+  .step-bar { width: 32px; height: 3px; background: var(--teal); border-radius: 2px; margin-bottom: 16px; }
+
+  /* ── PHONE MOCKUP ── */
+  .mockup-section {
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+  .mockup-text { flex: 1; min-width: 280px; }
+  .mockup-phone { flex: 1; min-width: 280px; display: flex; justify-content: center; }
+
+  .phone-mock {
+    width: 280px;
+    height: 580px;
+    background: #0d0d0d;
+    border-radius: 36px;
+    border: 2px solid #222;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px rgba(0,229,192,0.08), 0 0 0 1px #2a2a2a inset;
+  }
+  .phone-mock-notch {
+    width: 80px; height: 22px;
+    background: #0d0d0d;
+    border-radius: 0 0 14px 14px;
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .phone-mock-inner {
+    padding: 32px 16px 16px;
+    height: 100%;
+    overflow: hidden;
+  }
+  .mock-header { margin-bottom: 16px; }
+  .mock-logo { font-size: 14px; font-weight: 900; color: var(--teal); letter-spacing: -0.5px; }
+  .mock-greeting { font-size: 11px; color: #444; }
+  .mock-name { font-size: 18px; font-weight: 800; color: #fff; }
+
+  .mock-card {
+    background: linear-gradient(135deg, #051a16, #0a2e26);
+    border: 1px solid #00e5c022;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .mock-card-label { font-size: 9px; color: #00b8a0; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .mock-card-amount { font-size: 28px; font-weight: 900; color: var(--teal); line-height: 1; }
+  .mock-card-sub { font-size: 10px; color: #444; margin-top: 4px; }
+
+  .mock-rec { background: #111; border: 1px solid #00e5c033; border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .mock-rec-ico { font-size: 18px; }
+  .mock-rec-info { flex: 1; }
+  .mock-rec-name { font-size: 12px; font-weight: 700; color: #fff; }
+  .mock-rec-detail { font-size: 10px; color: #555; }
+  .mock-rec-save { font-size: 12px; font-weight: 800; color: var(--teal); }
+
+  .mock-rec-2 { background: #0d0d0d; border: 1px solid #161616; border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .feature-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .feature-card:hover { border-color: #00e5c033; }
+  .feature-icon { font-size: 32px; margin-bottom: 16px; }
+  .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .feature-card p { font-size: 15px; color: #777; line-height: 1.65; }
+
+  /* ── PRICING ── */
+  .pricing { background: var(--bg2); }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .pricing-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+  }
+  .pricing-card.featured {
+    background: linear-gradient(135deg, #061612, #0a2420);
+    border-color: #00e5c044;
+    position: relative;
+  }
+  .featured-badge {
+    position: absolute;
+    top: -13px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--teal);
+    color: #000;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 16px;
+    border-radius: 999px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .price-plan { font-size: 13px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .price-amount { font-size: 44px; font-weight: 900; color: #fff; line-height: 1; }
+  .price-amount sup { font-size: 18px; vertical-align: top; margin-top: 10px; display: inline-block; color: var(--teal); }
+  .price-amount .period { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .price-desc { font-size: 14px; color: #666; margin: 12px 0 24px; line-height: 1.5; }
+  .price-features { list-style: none; margin-bottom: 28px; }
+  .price-features li { font-size: 14px; color: #bbb; padding: 7px 0; border-bottom: 1px solid #161616; display: flex; gap: 10px; align-items: center; }
+  .price-features li:last-child { border-bottom: none; }
+  .price-features li .check { color: var(--teal); }
+  .price-btn {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .price-btn.primary { background: var(--teal); color: #000; }
+  .price-btn.primary:hover { opacity: 0.88; }
+  .price-btn.ghost { border: 1px solid #00e5c033; color: var(--teal); }
+  .price-btn.ghost:hover { background: #051a16; }
+
+  /* ── TRUST ── */
+  .trust-bar {
+    background: #0a0a0a;
+    border-top: 1px solid #111;
+    border-bottom: 1px solid #111;
+    padding: 40px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .trust-item { display: flex; align-items: center; gap: 10px; color: #444; font-size: 14px; }
+  .trust-item .ico { font-size: 20px; }
+
+  /* ── CTA ── */
+  .cta-section {
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 60%, #051a16 0%, #080808 65%);
+  }
+  .cta-box {
+    background: linear-gradient(135deg, #061612, #0a2420);
+    border: 1px solid #00e5c033;
+    border-radius: 24px;
+    padding: 64px 40px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #050505;
+    border-top: 1px solid #111;
+    padding: 48px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 20px;
+  }
+  .footer-logo { font-size: 18px; font-weight: 900; }
+  .footer-logo span { color: var(--teal); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: #444; text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--teal); }
+  .footer-copy { font-size: 13px; color: #333; }
+
+  /* DIVIDER */
+  .divider { width: 56px; height: 3px; background: linear-gradient(90deg, var(--teal), var(--teal-dark)); border-radius: 2px; margin: 20px 0; }
+  .divider.center { margin: 20px auto; }
+
+  /* PILL */
+  .pill { display:inline-block; background:#0a1f1c; border:1px solid #00e5c033; color:var(--teal); font-size:12px; padding:4px 14px; border-radius:999px; margin:4px; letter-spacing:1px; }
+
+  /* NOTIFICATION POPUP */
+  .notif-demo {
+    background: #161616;
+    border: 1px solid #00e5c033;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 340px;
+    margin: 0 auto 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .notif-icon { font-size: 28px; flex-shrink: 0; }
+  .notif-app { font-size: 10px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+  .notif-title { font-size: 14px; font-weight: 700; color: #fff; }
+  .notif-body { font-size: 13px; color: #777; }
+  .notif-body strong { color: var(--teal); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .mockup-section { flex-direction: column-reverse; }
+    footer { flex-direction: column; text-align: center; }
+    .hero-stats { gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAV
+═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">CARD<span>IQ</span></div>
+  <div class="nav-links">
+    <a href="#wie">Wie es funktioniert</a>
+    <a href="#features">Features</a>
+    <a href="#preise">Preise</a>
+    <a href="#kontakt">Kontakt</a>
+    <a href="#preise" class="nav-cta">Jetzt starten →</a>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     HERO
+═══════════════════════════════════════ -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">🇨🇭 Swiss-made Fintech</div>
+    <h1>
+      Die richtige Karte.<br>
+      <span class="accent">Jedes Mal.</span>
+    </h1>
+    <p>CardIQ erkennt in Echtzeit, welche deiner Karten bei jeder Zahlung die günstigste Wahl ist — bevor du bezahlst.</p>
+    <div class="hero-btns">
+      <a href="#preise" class="btn-primary">Kostenlos starten →</a>
+      <a href="#wie" class="btn-ghost">Wie es funktioniert</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">CHF 1.6Mrd</div>
+        <div class="hero-stat-lbl">Vermeidbare Gebühren / Jahr</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">4.2M</div>
+        <div class="hero-stat-lbl">Karteninhaber in der Schweiz</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">CHF 380</div>
+        <div class="hero-stat-lbl">Ø Gebühren pro Person / Jahr</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     TRUST BAR
+═══════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-item"><span class="ico">🔒</span> Bankdaten sicher verschlüsselt</div>
+  <div class="trust-item"><span class="ico">🇨🇭</span> Server in der Schweiz</div>
+  <div class="trust-item"><span class="ico">👁️</span> Kein Datenverkauf</div>
+  <div class="trust-item"><span class="ico">📋</span> nDSG-konform</div>
+  <div class="trust-item"><span class="ico">⚡</span> Echtzeit-Analyse</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SOLUTION STATEMENT
+═══════════════════════════════════════ -->
+<section style="background:#0d0d0d; padding:80px 5%; text-align:center;">
+  <div style="max-width:860px; margin:0 auto;">
+    <p style="font-size:13px; color:#00e5c0; letter-spacing:3px; text-transform:uppercase; margin-bottom:20px;">Die Lösung</p>
+    <div style="font-size:clamp(36px,7vw,88px); font-weight:900; line-height:1.05; letter-spacing:-2px; color:#fff;">
+      Ihre perfekte<br>
+      <span style="color:#00e5c0; text-shadow:0 0 60px #00e5c033;">Karte.</span>
+      <span style="color:#fff;"> Jedes Mal.</span>
+    </div>
+    <div style="width:60px;height:3px;background:linear-gradient(90deg,#00e5c0,#007a6a);border-radius:2px;margin:28px auto;"></div>
+    <p style="font-size:clamp(16px,2vw,20px); color:#777; max-width:580px; margin:0 auto 40px; line-height:1.75;">
+      CardIQ analysiert in Echtzeit Ihre Transaktion und empfiehlt die kostengünstigste Zahlungsmethode — basierend auf Gebühren, Devisenkonditionen und Ihrem Kontosaldo.
+    </p>
+    <a href="https://gsalami.github.io/cardiq-app/" target="_blank" class="btn-primary" style="font-size:17px; padding:18px 40px;">App jetzt ausprobieren →</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     PROBLEM
+═══════════════════════════════════════ -->
+<section class="problem" id="problem">
+  <div class="section-tag">Das Problem</div>
+  <div class="section-title">Du verlierst Geld —<br>ohne es zu merken.</div>
+  <div class="section-sub">Jede Zahlung ist eine Entscheidung. Die meisten Menschen treffen sie falsch — und zahlen dafür.</div>
+  <div class="divider"></div>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="problem-icon">🗂️</div>
+      <h3>Zu viele Optionen</h3>
+      <p>Über 200 Kartenoptionen in der Schweiz — mit völlig unterschiedlichen Gebührenmodellen, FX-Konditionen und Cashback-Regeln. Kein Mensch kennt alle auswendig.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">🔍</div>
+      <h3>Null Transparenz</h3>
+      <p>Versteckte Transaktionsgebühren, Wechselkursmargen und Auslandaufschläge werden erst nach der Zahlung sichtbar — wenn es zu spät ist.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">✈️</div>
+      <h3>Ausland trifft am härtesten</h3>
+      <p>1.5–3.5% FX-Aufschlag pro Transaktion. Auf einer Reise mit CHF 2'000 Ausgaben: bis zu CHF 70 unnötige Kosten — allein durch die falsche Kartenwahl.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">💸</div>
+      <h3>CHF 380 pro Person / Jahr</h3>
+      <p>So viel verliert der durchschnittliche Schweizer jährlich an vermeidbaren Kartengebühren. Ohne es zu merken. Jeden Monat. Stille Kosten.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     HOW IT WORKS
+═══════════════════════════════════════ -->
+<section id="wie">
+  <div class="section-tag">So funktioniert's</div>
+  <div class="section-title">Drei Schritte.<br>Null Aufwand.</div>
+  <div class="divider"></div>
+  <div class="how-steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-bar"></div>
+      <h3>Karten verbinden</h3>
+      <p>Fotografiere deine Karten oder wähle sie aus unserer Datenbank. CardIQ füllt Gebühren, FX-Kurse und Limits automatisch aus. Fertig in unter 60 Sekunden.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-bar"></div>
+      <h3>Einfach bezahlen</h3>
+      <p>CardIQ läuft diskret im Hintergrund. GPS erkennt deinen Standort. An der Kasse erscheint eine stille Push-Meldung mit der besten Karte für genau diese Transaktion.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-bar"></div>
+      <h3>Sparen — automatisch</h3>
+      <p>Du folgst der Empfehlung, sparst Gebühren. CardIQ dokumentiert jede Ersparnis. Am Monatsende siehst du in der CardScorecard genau wie viel du gespart hast.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     MOCKUP + NOTIFICATION
+═══════════════════════════════════════ -->
+<section class="mockup-section">
+  <div class="mockup-text">
+    <div class="section-tag">Echtzeit-Empfehlung</div>
+    <div class="section-title">Bevor du tippst.<br><span style="color:var(--teal)">Nicht danach.</span></div>
+    <div class="divider"></div>
+    <p style="color:#777; font-size:17px; line-height:1.75; margin-bottom:28px;">
+      Der entscheidende Vorteil von CardIQ: Du bekommst die Empfehlung <strong style="color:#ccc;">vor</strong> der Zahlung. Nicht als nachträgliche Analyse, sondern als stiller Hinweis genau dann wenn er zählt.
+    </p>
+    <div class="notif-demo">
+      <div class="notif-icon">💳</div>
+      <div>
+        <div class="notif-app">CardIQ · Jetzt</div>
+        <div class="notif-title">📍 Zahlung in Japan erkannt</div>
+        <div class="notif-body">Nimm Revolut — kein FX-Aufschlag.<br>Du sparst <strong>CHF 8.40</strong> bei dieser Zahlung.</div>
+      </div>
+    </div>
+    <span class="pill">📍 GPS-basiert</span>
+    <span class="pill">⚡ &lt;300ms Analyse</span>
+    <span class="pill">🔕 Lautlos</span>
+  </div>
+
+  <div class="mockup-phone">
+    <div class="phone-mock">
+      <div class="phone-mock-notch"></div>
+      <div class="phone-mock-inner">
+        <div class="mock-header">
+          <div class="mock-logo">CARD<span style="color:var(--teal);">IQ</span></div>
+          <div class="mock-greeting" style="margin-top:8px;">Guten Morgen,</div>
+          <div class="mock-name">Patrick 👋</div>
+        </div>
+        <div class="mock-card">
+          <div class="mock-card-label">💚 Diesen Monat gespart</div>
+          <div class="mock-card-amount">CHF 43.80</div>
+          <div class="mock-card-sub">+12% gegenüber Vormonat</div>
+        </div>
+        <div style="font-size:10px; color:#444; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px;">🎯 Beste Karte jetzt</div>
+        <div class="mock-rec">
+          <div class="mock-rec-ico">🌍</div>
+          <div class="mock-rec-info">
+            <div class="mock-rec-name">Revolut</div>
+            <div class="mock-rec-detail">Kein FX · CHF 342 Saldo</div>
+          </div>
+          <div class="mock-rec-save">−CHF 8.40</div>
+        </div>
+        <div class="mock-rec-2">
+          <div class="mock-rec-ico">🏦</div>
+          <div class="mock-rec-info">
+            <div class="mock-rec-name" style="color:#888;">Raiffeisen Visa</div>
+            <div class="mock-rec-detail">2.5% FX-Aufschlag</div>
+          </div>
+          <div style="font-size:12px; color:#e05050; font-weight:700;">+CHF 8.40</div>
+        </div>
+        <div style="margin-top:12px; padding:10px; background:#111; border-radius:10px; border:1px solid #1e1e1e;">
+          <div style="font-size:10px; color:#444; margin-bottom:4px;">⚠️ Hinweis</div>
+          <div style="font-size:11px; color:#888;">PostFinance bei 92% des Limits</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FEATURES
+═══════════════════════════════════════ -->
+<section id="features" style="background: var(--bg2);">
+  <div class="section-tag section-center">Features</div>
+  <div class="section-title section-center">Alles was du brauchst.</div>
+  <div class="divider center"></div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📍</div>
+      <h3>GPS-Erkennung</h3>
+      <p>CardIQ weiss automatisch ob du in der Schweiz, im Ausland oder online bezahlst — und passt die Empfehlung entsprechend an.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Echtzeit-Analyse</h3>
+      <p>Unter 300ms von Standort-Erkennung bis Push-Empfehlung. Der Algorithmus vergleicht alle deine Karten simultan.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>CardScorecard</h3>
+      <p>Monatlicher Report: wie viel du gespart hast, welche Karte am meisten gekostet hat, und was du optimieren solltest.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚠️</div>
+      <h3>Limit-Alerts</h3>
+      <p>Automatische Warnung wenn eine Karte ihrem Kreditlimit nähert — bevor es zum Problem wird.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Unabhängige Empfehlungen</h3>
+      <p>Partner-Empfehlungen sind immer klar gekennzeichnet. Der Algorithmus ist regelbasiert — kein Partner kann das Ranking kaufen.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3>Revolut & Wise ready</h3>
+      <p>Direkte Integration mit Revolut, Wise und anderen Neobanken über offizielle APIs. Dein Live-Saldo, immer aktuell.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     PRICING
+═══════════════════════════════════════ -->
+<section class="pricing" id="preise">
+  <div class="section-tag section-center">Preise</div>
+  <div class="section-title section-center">Einfach. Fair. Transparent.</div>
+  <div class="divider center"></div>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="price-plan">Free</div>
+      <div class="price-amount"><sup>CHF</sup>0<span class="period"> / Monat</span></div>
+      <div class="price-desc">Plus 6.9% deiner nachgewiesenen Einsparungen. Du zahlst nur wenn du profitierst.</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> Bis zu 3 Karten</li>
+        <li><span class="check">✓</span> GPS-Empfehlung</li>
+        <li><span class="check">✓</span> CardScorecard (Basis)</li>
+        <li><span class="check">✓</span> Limit-Alerts</li>
+        <li style="color:#333;"><span style="color:#333;">—</span> Live-Kontosaldo</li>
+        <li style="color:#333;"><span style="color:#333;">—</span> Reise-Modus</li>
+      </ul>
+      <a href="#" class="price-btn ghost">Kostenlos starten</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="featured-badge">⭐ EMPFOHLEN</div>
+      <div class="price-plan">Premium</div>
+      <div class="price-amount"><sup>CHF</sup>3.90<span class="period"> / Monat</span></div>
+      <div class="price-desc">Unlimitierte Karten, volle Analytics und Live-Saldo aller verbundenen Konten.</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> Unlimitierte Karten</li>
+        <li><span class="check">✓</span> GPS-Empfehlung</li>
+        <li><span class="check">✓</span> CardScorecard (vollständig)</li>
+        <li><span class="check">✓</span> Limit-Alerts</li>
+        <li><span class="check">✓</span> Live-Kontosaldo (API)</li>
+        <li><span class="check">✓</span> Reise-Modus</li>
+      </ul>
+      <a href="#" class="price-btn primary">Premium starten →</a>
+    </div>
+  </div>
+  <p style="text-align:center; font-size:13px; color:#444; margin-top:32px;">Kein Abo-Risiko · Jederzeit kündbar · Kein verstecktes Kleingedrucktes</p>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     CTA
+═══════════════════════════════════════ -->
+<section class="cta-section" id="kontakt">
+  <div class="cta-box">
+    <div style="font-size:40px; font-weight:900; letter-spacing:-1px; margin-bottom:6px;">CARD<span style="color:var(--teal); text-shadow:0 0 30px #00e5c044;">IQ</span></div>
+    <div style="font-size:12px; letter-spacing:5px; color:#444; text-transform:uppercase; margin-bottom:32px;">Smart Payment</div>
+    <div style="font-size:clamp(22px,4vw,32px); font-weight:700; line-height:1.4; color:#fff; margin-bottom:16px;">
+      «Jede Zahlung ist eine Entscheidung.<br>
+      Triff sie <span style="color:var(--teal);">richtig.</span>»
+    </div>
+    <div style="width:56px;height:3px;background:var(--teal);border-radius:2px;margin:24px auto;"></div>
+    <p style="color:#666; font-size:16px; margin-bottom:36px;">Sei dabei wenn CardIQ lanciert — und spare von Anfang an.</p>
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+      <a href="#preise" class="btn-primary">Kostenlos starten →</a>
+    </div>
+    <div style="margin-top:32px; padding:20px 28px; background:rgba(0,0,0,0.3); border-radius:12px; border:1px solid #111; display:inline-block;">
+      <div style="font-size:13px; color:#444; margin-bottom:4px;">📩 Investoren & Partnerschaften</div>
+      <div style="font-size:18px; font-weight:700; color:var(--teal);">hello@cardiq.ch</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">CARD<span>IQ</span> <span style="font-size:12px; color:#333; font-weight:400; margin-left:8px;">Smart Payment</span></div>
+  <div class="footer-links">
+    <a href="#">Datenschutz</a>
+    <a href="#">AGB</a>
+    <a href="#">Impressum</a>
+    <a href="#kontakt">Kontakt</a>
+  </div>
+  <div class="footer-copy">© 2025 CardIQ AG · Schweiz</div>
+</footer>
+
+</body>
+</html>
